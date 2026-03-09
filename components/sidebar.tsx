@@ -10,6 +10,7 @@ export default function Sidebar() {
   // State untuk menyimpan role user
   const [role, setRole] = useState<string | null>(null);
   const [roleLoaded, setRoleLoaded] = useState(false);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
   // Mengambil data role saat komponen pertama kali dimuat
   useEffect(() => {
@@ -48,10 +49,19 @@ export default function Sidebar() {
   };
 
   const handleLogout = () => {
+    // Tampilkan dialog konfirmasi terlebih dahulu
+    setShowLogoutConfirm(true);
+  };
+
+  const confirmLogout = () => {
     localStorage.clear();
     document.cookie = "access_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;";
+    document.cookie = "role=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;";
+    setShowLogoutConfirm(false);
     window.location.href = "/sign-in";
   };
+
+  const cancelLogout = () => setShowLogoutConfirm(false);
 
   return (
     <aside className="w-64 h-screen bg-[#0a0a0a] border-r border-zinc-800 flex flex-col text-white fixed left-0 top-0">
@@ -252,6 +262,20 @@ export default function Sidebar() {
           <span className="text-sm">Keluar Aplikasi</span>
         </button>
       </div>
+
+      {/* Logout confirmation modal */}
+      {showLogoutConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+          <div className="bg-[#0b0b0b] border border-zinc-800 rounded-xl p-6 w-80 text-white">
+            <h3 className="text-lg font-bold mb-2">Konfirmasi Logout</h3>
+            <p className="text-sm text-gray-400 mb-4">Apakah Anda yakin ingin keluar dari aplikasi?</p>
+            <div className="flex justify-end gap-3">
+              <button onClick={cancelLogout} className="px-3 py-2 rounded-lg bg-zinc-800 text-gray-300 hover:bg-zinc-700">Batal</button>
+              <button onClick={confirmLogout} className="px-3 py-2 rounded-lg bg-rose-600 text-white hover:bg-rose-500">Keluar</button>
+            </div>
+          </div>
+        </div>
+      )}
 
     </aside>
 
