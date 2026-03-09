@@ -26,9 +26,13 @@ export default function SignIn() {
 
       const data = await res.json();
 
-      if (!res.ok) {
-        throw new Error(data.message || "Login gagal");
+      if (res.ok) {
+      // Simpan di localStorage (untuk kebutuhan client-side)
+      localStorage.setItem("access_token", data.token);
+      localStorage.setItem("user", JSON.stringify(data.user));
       }
+      // TAMBAHKAN INI: Simpan di Cookie agar Middleware bisa baca
+      document.cookie = `access_token=${data.token}; path=/; max-age=86400`; // Expired dalam 24 jam
 
       localStorage.setItem("access_token", data.token);
       localStorage.setItem("user", JSON.stringify(data.user));
